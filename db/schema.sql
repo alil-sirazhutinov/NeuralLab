@@ -35,3 +35,12 @@ SELECT jsonb_build_object(
  'favorites', coalesce((SELECT jsonb_agg(id ORDER BY saved_at DESC) FROM bookmarks),'[]'),
  'experiments',coalesce((SELECT jsonb_agg(jsonb_build_object('id',id,'title',title,'data',payload,'time',saved_at) ORDER BY saved_at DESC) FROM runs),'[]')
 ) AS snapshot;
+
+CREATE TABLE IF NOT EXISTS account (
+ id uuid PRIMARY KEY, login text UNIQUE NOT NULL, created_at timestamptz NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS login_session (
+ account_id uuid PRIMARY KEY REFERENCES account ON DELETE CASCADE,
+ expires_at timestamptz NOT NULL
+);

@@ -208,3 +208,13 @@ progress::-webkit-progress-value{background:var(--a)}
 }
 @media(max-width:760px){.hero-image{min-width:0}.hero-art{mask-image:linear-gradient(transparent,#000 20%,#000 85%,transparent)}.intro-copy p{text-wrap:pretty}}
 @media(max-width:359px){.intro-copy .actions button{padding:0 9px;font-size:.77rem;gap:4px}.intro-copy .actions{gap:6px}.intro h1{font-size:13vw}}
+.signin{min-height:80vh;padding:48px 5%;display:grid;place-items:center;background:linear-gradient(90deg,#060a10a6,#060a10dc),url(/neuron.webp) center/cover}
+.signin form{width:min(100%,440px);padding:clamp(22px,4vw,38px);background:#0b141ff5;border:1px solid var(--hair);border-radius:24px;box-shadow:0 24px 80px #0007}
+.signin h1{letter-spacing:-.05em;margin:16px 0 24px}
+.signin label,.signin span,.signin small{display:block;position:relative}
+.signin label{margin-top:16px}
+.signin input{display:block;width:100%;margin-top:6px;border:1px solid #ffffff39;border-radius:10px;padding:13px 44px 13px 14px;background:#060c14}
+.signin span button{position:absolute;right:13px;top:11px;color:var(--muted)}
+.signin small{margin-top:6px;color:var(--muted)}
+.signin p{color:#ffa0ad;margin-top:12px}
+.signin .primary,.signin .textlink{width:100%;margin-top:22px}

@@ -1,6 +1,6 @@
 declare namespace Cloudflare {
   interface Env {
-    LAB_OWNER_EMAIL?: string;
+    ADMIN_VERIFIER?: string;
     BUCKET?: R2Bucket;
   }
 }

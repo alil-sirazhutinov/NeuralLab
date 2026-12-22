@@ -1,10 +1,11 @@
 "use client"
+import {Logout} from "../features/Auth"
 import {useEffect,useState} from 'react'
 import {Star, Orbit, GraduationCap, Cloud, Monitor, BookOpen, FlaskConical, Pencil, ShieldCheck, Trash2, Download, LogOut, Save, Database, UserRound, LogIn, Check} from 'lucide-react'
 import {labs} from './Home'
 import {lessons} from './learn/content'
 import type {State,Settings} from '../db/client'
-export const signIn='/signin-with-chatgpt?return_to='+encodeURIComponent('/#/profile')
+export const signIn='#/auth'
 type Props={state:State,en:boolean,go:(s:string)=>void,del:(id:string)=>void,rename:(id:string,title:string)=>void,transfer:()=>void}
 export function Profile({state:s,en,go,del,rename,transfer}:Props){
  const [edit,set]=useState(''),[title,change]=useState(''),[erase,confirm]=useState('')
@@ -26,7 +27,7 @@ export function Profile({state:s,en,go,del,rename,transfer}:Props){
   <div className="section-title"><h1>{s.name||(en?'Guest profile':'Гостевой профиль')}</h1>
    <div className="actions">
     {s.admin&&<button className="secondary" onClick={()=>go('admin')}><ShieldCheck size={18}/>{en?'Admin':'Управление'}</button>}
-    {s.name?<a className="secondary" href="/signout-with-chatgpt?return_to=%2F" target="_top"><LogOut size={18}/>{en?'Sign out':'Выйти'}</a>:<a className="primary" href={signIn} target="_top"><LogIn size={18}/>{en?'Sign in with ChatGPT':'Войти через ChatGPT'}</a>}
+    {s.name?<Logout en={en} styled/>:<a className="primary" href={signIn}><LogIn size={18}/>{en?'Sign in':'Войти'}</a>}
    </div>
   </div>
   <p className="sync-status">{s.name?<Cloud size={18}/>:<Monitor size={18}/>}{s.name?(en?'Synced with your account':'Синхронизация с аккаунтом'):(en?'Progress is saved in this browser. Sign in to sync across devices.':'Прогресс сохраняется в этом браузере. Войдите для синхронизации между устройствами.')}</p>

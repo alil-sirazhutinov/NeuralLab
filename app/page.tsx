@@ -1,4 +1,5 @@
 "use client"
+import {Auth, Logout} from "../features/Auth"
 import {useEffect,useRef,useState} from 'react'
 import {ChevronDown, Globe, UserRound, Menu, X, LogIn, Check, LoaderCircle, Bookmark, ShieldCheck, LogOut} from 'lucide-react'
 import {Home, LabIndex, labs} from '../features/Home'
@@ -53,6 +54,7 @@ export default function NeuralLab(){
  }
  const common={en,go,state}
  function body(){
+  if(section==='auth'&&!state.name)return <Auth en={en}/>
   if(!ready && (['models','profile','admin'].includes(section)||run))return <div className="loading">{error?<button className="secondary" onClick={()=>location.reload()}>{en?'Retry':'Повторить'}</button>:<><LoaderCircle/>{en?'Opening PostgreSQL…':'Открываем PostgreSQL…'}</>}</div>
   if(section==='lab')return !labs.some(l=>l.id===id)?<LabIndex {...common}/>:<Labs en={en} go={go} key={path} lab={id} save={save} done={done} initial={state.experiments.find(x=>x.id===run)?.data}/>
   if(section==='scene')return <Scene en={en} go={go} done={done}/>
@@ -61,7 +63,7 @@ export default function NeuralLab(){
   if(section==='admin'&&state.admin)return <Admin state={state} en={en} publish={async settings=>{
    try{await database.publish(settings);update(v=>({...v,settings}));show(en?'Published':'Опубликовано')}catch(e){failed(e)}
   }}/>
-  if(section==='profile'||section==='admin')return <Profile {...common}
+  if(section==='profile'||section==='auth'||section==='admin')return <Profile {...common}
    del={id=>store(tx=>tx.query('DELETE FROM runs WHERE id=$1',[id]))}
    rename={(id,title)=>store(tx=>tx.query('UPDATE runs SET title=$2 WHERE id=$1',[id,title]))}
    transfer={()=>database.importGuest().then(book=>{update(v=>({...v,...book,canImport:false}));show(en?'Progress added':'Прогресс добавлен')}).catch(failed)}/>
@@ -79,12 +81,12 @@ export default function NeuralLab(){
      {menu==='lang'&&<div className="drop">{['Русский','English'].map((l,i)=><button key={i} onClick={()=>{language(!!i);localStorage.setItem('nl-locale',i?'en':'ru');open('')}}>{l}{+en===i&&<Check size={16}/>}</button>)}</div>}
     </div>
     <div className="dropdown">
-     <button className="access" title={en?'Account':'Аккаунт'} onClick={()=>toggle('user')} aria-expanded={menu==='user'}><UserRound size={18}/><span>{state.name?(en?'Profile':'Профиль'):(en?'Sign in':'Войти')}</span></button>
+     <button className="access" title={en?'Account':'Аккаунт'} onClick={()=>state.name?toggle('user'):go('auth')} aria-expanded={menu==='user'}><UserRound size={18}/><span>{state.name?(en?'Profile':'Профиль'):(en?'Sign in':'Войти')}</span></button>
      {menu==='user'&&<div className="drop userdrop" onClick={()=>open('')}>
-      {!state.name&&<a href={signIn} target="_top"><LogIn size={17}/>{en?'Sign in with ChatGPT':'Войти через ChatGPT'}</a>}
+      {!state.name&&<a href={signIn}><LogIn size={17}/>{en?'Sign in':'Войти'}</a>}
       <a href="#/profile"><Bookmark size={17}/>{en?'My progress':'Мой прогресс'}</a>
       {state.admin&&<a href="#/admin"><ShieldCheck size={17}/>{en?'Admin':'Управление'}</a>}
-      {state.name&&<a href="/signout-with-chatgpt?return_to=%2F" target="_top"><LogOut size={17}/>{en?'Sign out':'Выйти'}</a>}
+      {state.name&&<Logout en={en} />}
      </div>}
     </div>
     <button className="menu-toggle" title={en?'Menu':'Меню'} aria-expanded={menu==='nav'} onClick={()=>toggle('nav')}>{menu==='nav'?<X/>:<Menu/>}</button>
