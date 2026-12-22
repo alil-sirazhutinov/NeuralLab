@@ -1,16 +1,18 @@
 import {env} from 'cloudflare:workers'
-export async function digest(value:string){
- const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))
- return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
-}
-export async function currentKey(req:Request){
- const token=req.headers.get('cookie')?.match(/(?:^|;\s*)__Host-nlab=([a-f0-9-]{72})(?:;|$)/)?.[1]
- return token?'sessions/'+await digest(token):null
+import {neon} from '@neondatabase/serverless'
+import {currentKey,lookup,type Query} from '../db/auth'
+export const query:Query=async(sql,args=[])=>{
+ if(import.meta.env.DEV&&!env.DATABASE_URL){
+  const {Client}=await import('pg')
+  const client=new Client({host:'127.0.0.1',user:'neurallab_lab_client',database:'neurallab_auth_lab',port:5432,connectionTimeoutMillis:3000})
+  await client.connect()
+  try{return (await client.query(sql,args)).rows}finally{await client.end()}
+ }
+ if(!env.DATABASE_URL)throw Error('Missing PostgreSQL configuration')
+ return neon(env.DATABASE_URL).query(sql,args)
 }
 export async function session(req:Request){
  const key=await currentKey(req)
  if(!key)return null
- const user=await (await env.BUCKET!.get(key))?.json<{id:string,name:string,created:string,admin:boolean,expires:number}>()
- if(!user||user.expires<Date.now()){if(user)await env.BUCKET!.delete(key);return null}
- return user
+ return lookup(query,key)
 }

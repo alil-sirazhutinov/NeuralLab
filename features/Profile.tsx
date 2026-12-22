@@ -56,6 +56,7 @@ export function Admin({state,en,publish}:{state:State,en:boolean,publish:(v:Sett
  useEffect(()=>{fetch('/api/state?stats').then(r=>r.ok?r.json():null).then(data=>set(data as Record<string,number>))},[])
  return <main className="wrap full profile">
   <div className="eyebrow"><ShieldCheck size={18}/> NeuralLab</div><h1>{en?'Administration':'Управление'}</h1>
+  {stats?.major&&<p className="sync-status"><Database size={18}/> PostgreSQL {stats.major} · {en?'Accounts':'Аккаунты'} {stats.accounts} · {en?'Active sessions':'Активные сессии'} {stats.sessions}</p>}
   <p>{en?'Cloud notebooks only. Guests are excluded.':'Сводка по облачным записям. Гости не учитываются.'}</p>
   <div className="badges">{['profiles','completed','experiments','favorites'].map((k,i)=><div key={k}><strong>{stats?.[k]??'…'}</strong>{en?k:['Профили','Завершения','Опыты','В избранном'][i]}</div>)}</div>
   <form className="admin" onSubmit={async e=>{e.preventDefault();busy(true);try{await publish(settings)}finally{busy(false)}}}>

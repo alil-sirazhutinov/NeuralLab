@@ -1,5 +1,5 @@
 import {env} from 'cloudflare:workers'
-import {session} from '../../session'
+import {session,query} from '../../session'
 import {z} from 'zod'
 export const dynamic='force-dynamic'
 const labs=z.enum(['train','vision','language','generate'])
@@ -31,7 +31,9 @@ export async function GET(req:Request){
      }
      cursor=page.truncated?page.cursor:undefined
    }while(cursor)
-   return json({profiles,experiments,completed,favorites})
+   const [auth]=await query(`SELECT current_setting('server_version_num')::integer / 10000 AS major,
+    count(*)::int AS accounts, coalesce(sum(active_sessions),0)::int AS sessions FROM neurallab.account_activity`)
+   return json({profiles,experiments,completed,favorites,...auth})
  }
  const [backup,notice]=await Promise.all([key?store.get(key):null,store.get('settings.json')])
  return json({name:user?.name??null,id:user?.id,created:user?.created,expires:user?.expires,admin, data:await backup?.json(),etag:backup?.etag??'',settings:await notice?.json(),revision:notice?.etag??''})
