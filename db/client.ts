@@ -52,7 +52,6 @@ export class Database{
   const db=this.db=await createDB(!account.name)
   await db.transaction(async tx=>{
    await tx.exec(schema)
-   if(account.id)await tx.query('INSERT INTO account(id,login,created_at) VALUES($1,$2,$3)',[account.id,account.name,account.created])
    await tx.query('DELETE FROM lab_models WHERE NOT(id=ANY($1::text[]))',[catalog.models.map(m=>m.id)])
    await tx.query(`INSERT INTO lab_models(id,company,metadata)
     SELECT v->>'id',v->>'company',v FROM jsonb_array_elements($1::jsonb) v
@@ -61,13 +60,12 @@ export class Database{
     ON CONFLICT(id) DO UPDATE SET weight=EXCLUDED.weight`,[JSON.stringify(catalog.metrics)])
    await tx.exec(`DELETE FROM results;
     INSERT INTO results SELECT m.id,s.key,s.value::numeric FROM lab_models m, jsonb_each_text(m.metadata->'scores') s`)
-   if(account.id)await tx.query('INSERT INTO login_session VALUES($1,to_timestamp($2::float8/1000))',[account.id,account.expires])
    if(account.data)await restore(tx,account.data)
   })
   const models=(await db.query<{model:Model}>('SELECT model FROM leaderboard')).rows.map(r=>r.model)
   const version=(await db.query<{v:string}>("SELECT current_setting('server_version') AS v")).rows[0].v
   const canImport=!!account.name&&localStorage.getItem('nl-guest')==='1'
-  const name=(await db.query<{login:string}>('SELECT login FROM account JOIN login_session ON account_id=id')).rows[0]?.login??null
+  const name=account.name
   return {...await loadBook(db),models,version,name,settings:account.settings||defaults,admin:account.admin,canImport}
  }
  async change(action:(tx:Transaction)=>Promise<unknown>){
